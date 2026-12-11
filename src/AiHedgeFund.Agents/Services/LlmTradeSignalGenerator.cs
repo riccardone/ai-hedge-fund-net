@@ -16,7 +16,8 @@ public static class LlmTradeSignalGenerator
         string agentName,
         out TradeSignal tradeSignal,
         string model = "gpt-4o-mini",
-        BaseRate? baseRate = null)
+        BaseRate? baseRate = null,
+        Crowding? crowding = null)
     {
         tradeSignal = default!;
 
@@ -27,6 +28,11 @@ public static class LlmTradeSignalGenerator
             ? string.Empty
             : "\n\nHistorical base-rate context (advisory — realized outcomes of analogous "
               + $"past setups, not a forecast):\n{baseRate.ToContextLine()}\n";
+
+        // Off-by-default crowding: how much people were posting about the name up to the
+        // decision date. Advisory only, like the base rate.
+        if (crowding is not null)
+            grounding += $"\n\nSocial crowding context (advisory):\n{crowding.ToContextLine()}\n";
 
         var userMessage = $@"Based on the following analysis, create a {agentName}-style investment signal:
 
