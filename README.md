@@ -113,6 +113,27 @@ export CHART_LIBRARY_API_URL=https://chartlibrary.io   # optional
 
 > Anchoring uses **no lookahead**: the base rate for a ticker is anchored on the latest priced bar (the decision date), and the historical cohort is drawn only from earlier data.
 
+### Optional: Social Crowding Context (off by default)
+
+`cathie_wood` and `stanley_druckenmiller` can optionally see how crowded a name was just before the decision date: the average daily mentions of the stock over the last 7 days, and how that compares with the weeks before, from [AssetFeed](https://assetfeed.com/market-data/api). It adds one line of context to the agent's prompt and is **purely advisory**: it never changes a signal or a confidence.
+
+Like the base-rate grounding it is **off by default** and **degrade-safe**: disabled, unkeyed, out of credits or unreachable, the program behaves exactly as without it. It costs one request per ticker per run.
+
+```json
+{
+  "Crowding": {
+    "Enabled": true,
+    "ApiKey": "your-assetfeed-api-key",
+    "BaseUrl": "https://api.assetfeed.com",
+    "TimeoutSeconds": 8
+  }
+}
+```
+
+The key can also come from the `ASSETFEED_API_KEY` environment variable, which overrides `appsettings.json`.
+
+> AssetFeed's history is counted back from today, and the API keeps a limited number of days of it, so a decision date further back than that gets no crowding line. As with the base rate, nothing after the decision date is read. AssetFeed covers US stocks; a free account has 100 credits a month.
+
 ---
 
 ## Cache

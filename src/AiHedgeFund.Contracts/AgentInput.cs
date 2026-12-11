@@ -11,5 +11,6 @@ public record AgentInput(
     IEnumerable<FinancialLineItem> LineItems,
     IEnumerable<Price> Prices,
     IEnumerable<NewsSentiment> News,
-    BaseRate? BaseRate = null
+    BaseRate? BaseRate = null,
+    Crowding? Crowding = null
 );

@@ -5,6 +5,7 @@ using AiHedgeFund.Agents.Services;
 using AiHedgeFund.Contracts;
 using AiHedgeFund.Data;
 using AiHedgeFund.Data.AlphaVantage;
+using AiHedgeFund.Data.AssetFeed;
 using AiHedgeFund.Data.ChartLibrary;
 using AiHedgeFund.Data.Mock;
 using Microsoft.Extensions.Configuration;
@@ -81,6 +82,22 @@ internal class Program
                 {
                     client.BaseAddress = new Uri(grounding.BaseUrl.TrimEnd('/') + "/");
                     client.Timeout = TimeSpan.FromSeconds(grounding.TimeoutSeconds <= 0 ? 8.0 : grounding.TimeoutSeconds);
+                });
+
+                // Optional social-crowding context from AssetFeed (off by default). Only does anything
+                // when the "Crowding" section sets Enabled=true AND a key is present (config or the
+                // ASSETFEED_API_KEY environment variable). Otherwise it is a clean no-op.
+                var crowding = configuration.GetSection(CrowdingOptions.SectionName).Get<CrowdingOptions>()
+                               ?? new CrowdingOptions();
+                var crowdingKey = Environment.GetEnvironmentVariable("ASSETFEED_API_KEY");
+                if (!string.IsNullOrWhiteSpace(crowdingKey))
+                    crowding.ApiKey = crowdingKey;
+                services.AddSingleton(crowding);
+                services.AddSingleton<ICrowdingProvider, AssetFeedCrowdingProvider>();
+                services.AddHttpClient("AssetFeed", client =>
+                {
+                    client.BaseAddress = new Uri(crowding.BaseUrl.TrimEnd('/') + "/");
+                    client.Timeout = TimeSpan.FromSeconds(crowding.TimeoutSeconds <= 0 ? 8.0 : crowding.TimeoutSeconds);
                 });
             })
             .ConfigureLogging(logging =>
